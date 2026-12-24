@@ -81,7 +81,7 @@
           <!-- 改这里：没开摄像头时的手势提示 -->
           <span id="hint-off">空格散开 / 聚合 · 拖动圣诞树可以转动它</span>
           <!-- 改这里：开了摄像头时的手势提示 -->
-          <span id="hint-on" hidden>张开手掌散开 · 握拳聚合 · 捏住手指拆开礼物 · 手左右移动带动旋转</span>
+          <span id="hint-on" hidden>张开手掌散开 · 握拳聚合 · 捏住手指可以拆开礼物 · 手左右移动带动旋转</span>
         </p>
       </div>
       <div class="stage">
@@ -105,7 +105,7 @@
                   <path d="M60 2l2.2 6.4L68.6 10l-6.4 1.8L60 18l-2.2-6.2L51.4 10l6.4-1.6z" fill="#F5C869"/>
                 </svg>
                 <!-- 改这里：收信人 -->
-                <p class="to">To：努力上进的你</p>
+                <p class="to"></p>
               </div>
             </div>
             <div class="face back" id="face-back" aria-hidden="true">
@@ -132,10 +132,10 @@
   <section class="outro" id="outro" aria-label="落款">
     <div class="wrap">
       <!-- 改这里：收尾的一句 -->
-      <p class="outro-line">愿你今年所有的愿望，都能实现</p>
+      <p class="outro-line">愿你今年所有的愿望，都能实现呢</p>
       <form class="wish-form" id="wish-form">
-        <label class="wish-label" for="wish-input">写一句愿望</label>
-        <input class="wish-input" id="wish-input" type="text" maxlength="24" placeholder="写一句愿望，挂到夜空上" autocomplete="off">
+        <label class="wish-label" for="wish-input">写一句愿望吧</label>
+        <input class="wish-input" id="wish-input" type="text" maxlength="24" placeholder="写一句愿望，将他挂到夜空上吧" autocomplete="off">
         <button class="btn" type="submit">挂上去</button>
       </form>
       <p class="wish-count" id="wish-count">夜空里已经有 0 颗愿望星</p>
@@ -146,7 +146,7 @@
   </section>
 </main>
 
-<footer class="foot"><span>圣诞快乐 · 2026</span></footer>
+<footer class="foot"><span>圣诞快乐哦 · 2026</span></footer>
 
 <!-- 一个功能一个文件，按这个顺序加载：后面的要用到前面的。改功能就找对应的文件 -->
 <script src="vendor/three.bundle.min.js"></script>
