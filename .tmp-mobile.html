@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>窄屏验证（临时）</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  iframe { border: 0; display: block; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<iframe id="f" title="phone"></iframe>
+<script>
+  var q = new URLSearchParams(location.search);
+  var coarse = q.get('coarse') ? 'true' : 'false', reduce = q.get('reduce') ? 'true' : 'false';
+  var scale = innerHeight / 844;
+  var f = document.getElementById('f');
+  f.style.width = '390px'; f.style.height = '844px';
+  f.style.transform = 'scale(' + scale + ')';
+  var patch = '<script>(function(){var mm=window.matchMedia.bind(window);window.matchMedia=function(s){' +
+    'if(' + coarse + '&&s.indexOf("pointer: coarse")>=0){return{matches:true,addEventListener:function(){},addListener:function(){}};}' +
+    'if(' + reduce + '&&s.indexOf("prefers-reduced-motion")>=0){return{matches:true,addEventListener:function(){},addListener:function(){}};}' +
+    'return mm(s);};window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String(e.message||e));});' +
+    'window.addEventListener("unhandledrejection",function(e){window.__errs.push("rejection: "+String(e.reason));});})();<\/script>';
+  f.onload = function () { window.__ready = true; };
+  fetch('/index.html').then(function (r) { return r.text(); }).then(function (html) {
+    f.srcdoc = html.replace('<head>', '<head>' + patch);
+  });
+</script>
+</body>
+</html>

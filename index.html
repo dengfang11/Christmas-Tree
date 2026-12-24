@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070B1E">
+<title>圣诞快乐 · 星空下的信</title>
+<meta name="description" content="圣诞夜的雪和星光，都是为你落下来的">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<!-- 拖动区：盖在圣诞树上的透明一块，只在首屏出现。在这里拖动是转树，在别处拖动是滚动页面 -->
+<div class="drag-zone" id="drag-zone" aria-hidden="true" hidden></div>
+<!-- 手形光标：开了摄像头手势、看到手时出现，跟着手移动；捏住手指时变样 -->
+<div class="hand-cursor" id="hand-cursor" aria-hidden="true" hidden></div>
+<div class="labels" id="labels"></div>
+<p class="toast" id="toast" role="status"></p>
+
+<!-- 背景音乐：last-christmas.flac。mp3 / m4a / wav / flac 都可以，换文件就改下面 audio 的 src。 -->
+<!-- 改这里：背景音乐文件（换文件就改 src） -->
+<audio id="bgm" src="last-christmas.flac" preload="auto"></audio>
+<button class="music" id="music-btn" type="button" aria-pressed="false" aria-label="背景音乐" title="背景音乐：关" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>
+    <g class="wave"><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></g>
+    <g class="mute"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g>
+  </svg>
+</button>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="script">Merry Christmas</p>
+        <h1>圣诞快乐</h1>
+        <!-- 改这里：封面引子 -->
+        <p class="lead">今夜的雪和星光，<br>都是为你落下来的</p>
+        <div class="cta">
+          <button class="btn" id="open-btn" type="button">拆开这封信</button>
+          <!-- 摄像头预览：手势开着的时候显示在按钮右边。模型在 vendor/mediapipe 里，识别在本机完成，画面不上传 -->
+          <div class="cam" id="cam" hidden>
+            <video id="cam-video" playsinline muted></video>
+            <canvas id="cam-overlay"></canvas>
+            <p id="cam-note"></p>
+          </div>
+        </div>
+        <p class="status" id="status" aria-live="polite">点一点圣诞树，把 24 盏灯都点亮吧</p>
+        <div class="links">
+          <button class="link" id="light-btn" type="button">点亮一盏灯</button>
+          <button class="link" id="gift-btn" type="button">拆开礼物</button>
+          <button class="link" id="scatter-btn" type="button" aria-pressed="false">散开星尘</button>
+          <!-- 摄像头手势开关：点了才申请摄像头；浏览器不支持摄像头时这一项不显示 -->
+          <button class="link" id="gesture-btn" type="button" aria-pressed="false" hidden>摄像头手势</button>
+        </div>
+        <p class="gesture-hint">
+          <!-- 改这里：没开摄像头时的手势提示 -->
+          <span id="hint-off">空格散开 / 聚合 · 拖动圣诞树可以转动它</span>
+          <!-- 改这里：开了摄像头时的手势提示 -->
+          <span id="hint-on" hidden>张开手掌散开 · 握拳聚合 · 捏住手指拆开礼物 · 手左右移动带动旋转</span>
+        </p>
+      </div>
+      <div class="stage">
+        <p class="fallback">你的浏览器不支持 WebGL，圣诞树显示不出来，不过信还在下面。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="letter-sec" id="letter" aria-label="给你的信">
+    <div class="wrap">
+      <p class="sec-title">给你的信</p>
+      <div class="card-wrap" id="card-wrap">
+        <div class="tilt" id="card">
+          <div class="flipper">
+            <div class="face front" id="face-front">
+              <div class="cover">
+                <p class="script gold-text">Merry Christmas</p>
+                <svg class="cover-tree" viewBox="0 0 120 150" role="img" aria-label="金色线条圣诞树">
+                  <path d="M60 18L74 48H46Z M60 40L86 84H34Z M60 66L98 122H22Z" fill="none" stroke="#F5C869" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M60 122v18M44 140h32" fill="none" stroke="#F5C869" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M60 2l2.2 6.4L68.6 10l-6.4 1.8L60 18l-2.2-6.2L51.4 10l6.4-1.6z" fill="#F5C869"/>
+                </svg>
+                <!-- 改这里：收信人 -->
+                <p class="to">To：努力上进的你</p>
+              </div>
+            </div>
+            <div class="face back" id="face-back" aria-hidden="true">
+              <div class="letter">
+                <!-- 改这里：祝福正文 -->
+                <p class="salutation">To My Dear：</p>
+                <p>这一年辛苦啦。圣诞夜的灯亮起来的时候，希望你正好也在休息，而不是还在赶着什么</p>
+                <p>愿你拆开这个冬天的每一份礼物，都刚好是你想要的；愿你想见的人，都能在节日里见上一面</p>
+                <p>圣诞快乐。明年也是充满希望的一年</p>
+                <!-- 改这里：署名和日期 -->
+                <p class="from">—— DF</p>
+                <p class="when">2026 年 12 月 24 日</p>
+                <svg class="tail" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l3.4 13.6L37 20l-13.6 3.4L20 37l-3.4-13.6L3 20l13.6-3.4z" fill="#F5C869"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">移动鼠标或手指可以转动卡片，点一下翻面哦</p>
+      <button class="btn" id="flip-btn" type="button" aria-pressed="false">翻到背面</button>
+    </div>
+  </section>
+
+  <section class="outro" id="outro" aria-label="落款">
+    <div class="wrap">
+      <!-- 改这里：收尾的一句 -->
+      <p class="outro-line">愿你今年所有的愿望，都能实现</p>
+      <form class="wish-form" id="wish-form">
+        <label class="wish-label" for="wish-input">写一句愿望</label>
+        <input class="wish-input" id="wish-input" type="text" maxlength="24" placeholder="写一句愿望，挂到夜空上" autocomplete="off">
+        <button class="btn" type="submit">挂上去</button>
+      </form>
+      <p class="wish-count" id="wish-count">夜空里已经有 0 颗愿望星</p>
+      <!-- 改这里：署名和日期 -->
+      <p class="sign">—— DF</p>
+      <p class="date">2026 年 12 月 24 日</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><span>圣诞快乐 · 2026</span></footer>
+
+<!-- 一个功能一个文件，按这个顺序加载：后面的要用到前面的。改功能就找对应的文件 -->
+<script src="vendor/three.bundle.min.js"></script>
+<script src="js/core.js"></script>        <!-- 命名空间和通用小工具 -->
+<script src="js/config.js"></script>      <!-- 可以调的数字和文字 -->
+<script src="js/stage.js"></script>       <!-- 渲染器、相机、运镜、每帧循环 -->
+<script src="js/sky.js"></script>         <!-- 星空、极光、月亮、飘雪 -->
+<script src="js/tree.js"></script>        <!-- 树形、星尘、树顶星 -->
+<script src="js/foliage.js"></script>     <!-- 立体松枝和枝梢积雪 -->
+<script src="js/lights.js"></script>      <!-- 彩灯 -->
+<script src="js/ornaments.js"></script>   <!-- 拐杖糖、圣诞帽、铃铛、花环、礼盒、彩球 -->
+<script src="js/gifts.js"></script>       <!-- 三份礼物：飞在空中、拆开 -->
+<script src="js/fireworks.js"></script>   <!-- 烟花 -->
+<script src="js/wishes.js"></script>      <!-- 愿望星 -->
+<script src="js/labels.js"></script>      <!-- 浮在画面上的文字标签 -->
+<script src="js/ui.js"></script>          <!-- 贺卡、许愿、按钮、提示文字 -->
+<script src="js/pointer.js"></script>     <!-- 鼠标 / 手指：点树点灯、点礼物拆开 -->
+<script src="js/gestures.js"></script>    <!-- 摄像头手势、拖动、键盘 -->
+<script src="js/music.js"></script>       <!-- 背景音乐 -->
+</body>
+</html>
