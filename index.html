@@ -7,6 +7,7 @@
 <title>圣诞快乐 · 星空下的信</title>
 <meta name="description" content="圣诞夜的雪和星光，都是为你落下来的">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/intro.css">
 </head>
 <body>
 
@@ -20,7 +21,7 @@
 
 <!-- 背景音乐：last-christmas.flac。mp3 / m4a / wav / flac 都可以，换文件就改下面 audio 的 src。 -->
 <!-- 改这里：背景音乐文件（换文件就改 src） -->
-<audio id="bgm" src="last-christmas.flac" preload="auto" autoplay loop></audio>
+<audio id="bgm" src="last-christmas.flac" preload="auto" loop></audio>
 <button class="music" id="music-btn" type="button" aria-pressed="false" aria-label="背景音乐" title="背景音乐：关" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>
@@ -28,7 +29,28 @@
     <g class="mute"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g>
   </svg>
 </button>
-<script src="js/music.js"></script>       <!-- 提前监听首次交互，不等待 3D 场景加载 -->
+<dialog id="intro" aria-label="圣诞来信">
+  <button type="button" id="enter-card" autofocus>
+    <canvas aria-hidden="true"></canvas>
+    <span class="intro-letter" aria-hidden="true">
+      <span class="intro-flap"></span>
+      <span class="intro-seal">
+        <svg viewBox="-24 -24 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path id="ice-arm" d="M0 -19V19 M-5 -14L0 -10L5 -14 M-5 14L0 10L5 14"/>
+          <use href="#ice-arm" transform="rotate(60)"/><use href="#ice-arm" transform="rotate(120)"/>
+          <path d="M0 -7L6 -3.5V3.5L0 7L-6 3.5V-3.5Z"/>
+        </svg>
+      </span>
+    </span>
+    <span class="intro-copy">
+      <span class="intro-script" lang="en">A Christmas Letter</span>
+      <span class="intro-title">一封圣诞来信</span>
+      <span class="intro-action">轻触屏幕，伴着音乐开启</span>
+    </span>
+  </button>
+</dialog>
+<script src="js/music.js"></script>
+<script src="js/intro.js"></script>
 
 <main>
   <section class="hero" id="hero">

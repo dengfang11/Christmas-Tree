@@ -1,6 +1,6 @@
 /* =========================================================
    背景音乐：播放 index.html 里 <audio id="bgm"> 指向的本地音频文件。
-   打开即尝试播放。若浏览器限制自动播放，在首次有效交互时重试。
+   点击开场即播放，不等待动画结束或音频加载完成。
    改这里可以调：音量、淡入淡出时长。
    ========================================================= */
 (function () {
@@ -14,7 +14,7 @@
   var FADE_IN = 1600;       // 淡入时长（毫秒）
   var FADE_OUT = 400;       // 淡出时长（毫秒）
 
-  var wanted = true;        // 想不想听（点过开关后以用户为准）
+  var wanted = false;       // 进入贺卡前保持安静
   var on = false;           // 现在是不是在放
   var fadeTimer = 0;
 
@@ -70,7 +70,6 @@
   btn.addEventListener('click', function () {
     if (on || (wanted && !audio.paused)) {
       wanted = false;
-      audio.autoplay = false;
       setOn(false);
       fadeTo(0, FADE_OUT, function () { if (!wanted) { audio.pause(); } });
     } else {
@@ -90,6 +89,14 @@
     play();
   });
 
+  var enter = document.getElementById('enter-card');
+  if (enter) {
+    enter.addEventListener('click', function () {
+      wanted = true;
+      play();
+    }, { once: true });
+  }
+
   function onGesture(e) {
     if (!wanted || !audio.paused || btn.contains(e.target)) { return; }
     play();
@@ -108,6 +115,6 @@
     btn.hidden = false;
     setVolume(0.01);
     setUi();
-    if (audio.paused) { play(); } else if (audio.readyState >= 3) { setOn(true); }
+    if (!enter) { wanted = true; play(); }
   }
 })();
