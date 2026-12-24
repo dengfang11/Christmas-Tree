@@ -1,6 +1,6 @@
 /* =========================================================
    背景音乐：播放 index.html 里 <audio id="bgm"> 指向的本地音频文件。
-   浏览器不允许网页自己出声，所以先试自动播放，被拦住就等第一次点击或按键时开始。
+   打开即尝试播放。若浏览器限制自动播放，在首次有效交互时重试。
    改这里可以调：音量、淡入淡出时长。
    ========================================================= */
 (function () {
@@ -14,7 +14,6 @@
   var FADE_IN = 1600;       // 淡入时长（毫秒）
   var FADE_OUT = 400;       // 淡出时长（毫秒）
 
-  var available = false;    // 音频文件能不能用
   var wanted = true;        // 想不想听（点过开关后以用户为准）
   var on = false;           // 现在是不是在放
   var fadeTimer = 0;
@@ -43,68 +42,72 @@
   }
 
   function play() {
-    if (!available || !wanted) { return; }
-    window.clearInterval(fadeTimer);
+    if (!wanted || audio.error) { return; }
     var p = audio.play();
-    if (!p || typeof p.then !== 'function') {       // 很老的浏览器没有返回值，按已播放处理
-      on = true;
-      setUi();
-      setVolume(VOLUME);
-      return;
+    if (p && p.catch) {
+      p.catch(function () {
+        // 自动播放被拦截时保持关闭图标，下一次有效交互会再试。
+        if (audio.paused) { setOn(false); }
+      });
     }
-    p.then(function () {
-      on = true;
-      setUi();
-      fadeTo(VOLUME, FADE_IN);
-    }).catch(function () {
-      /* 被浏览器拦住了：等第一次点击或按键 */
-    });
   }
 
-  function pause() {
-    on = false;
+  function setOn(value) {
+    if (on === value) { return; }
+    on = value;
     setUi();
-    fadeTo(0, FADE_OUT, function () { if (!on) { audio.pause(); } });
+    if (on) { fadeTo(VOLUME, FADE_IN); }
   }
+
+  // 原生自动播放和脚本播放都以实际播放事件为准。
+  audio.addEventListener('playing', function () {
+    if (wanted) { setOn(true); }
+  });
+  audio.addEventListener('pause', function () {
+    if (audio.paused) { setOn(false); }
+  });
 
   btn.addEventListener('click', function () {
-    if (!available) { return; }
-    if (on) { wanted = false; pause(); } else { wanted = true; play(); }
+    if (on || (wanted && !audio.paused)) {
+      wanted = false;
+      audio.autoplay = false;
+      setOn(false);
+      fadeTo(0, FADE_OUT, function () { if (!wanted) { audio.pause(); } });
+    } else {
+      wanted = true;
+      // 淡出还没结束时重新开启，不会再次触发 playing。
+      if (!audio.paused) { setOn(true); } else { play(); }
+    }
   });
 
-  /* 循环：不用 <audio loop>，自己接住"播完"，这样服务器不支持拖动进度时也能重播 */
+  // 优先原生循环。不能跳回开头的音频流在结束时重新加载。
+  audio.addEventListener('canplay', function () {
+    audio.loop = audio.seekable.length > 0 && audio.seekable.start(0) === 0;
+  });
   audio.addEventListener('ended', function () {
     if (!wanted) { return; }
-    if (audio.seekable.length) {
-      audio.currentTime = 0;                       // 能拖动：直接回到开头
-    } else {
-      audio.load();                               // 不能拖动（比如 python 自带的预览服务）：从头重新加载
-    }
+    if (audio.loop) { audio.currentTime = 0; } else { audio.load(); }
     play();
   });
 
-  /* 第一次点击或按键时开始；点的是音乐开关本身就不算，交给开关自己处理 */
   function onGesture(e) {
-    if (on || !wanted || !available) { return; }
-    if (e.target && e.target.closest && e.target.closest('#music-btn')) { return; }
+    if (!wanted || !audio.paused || btn.contains(e.target)) { return; }
     play();
   }
-  window.addEventListener('pointerdown', onGesture, true);
-  window.addEventListener('keydown', onGesture, true);
-
-  function onReady() {
-    if (available) { return; }
-    available = true;
-    btn.hidden = false;
-    setUi();
-    play();
-  }
-  audio.addEventListener('canplay', onReady);
-  audio.addEventListener('error', function () {          // 没有音频文件：当作没有音乐
-    available = false;
+  // 触屏的有效交互可能在手指抬起时才生效。
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (type) {
+    window.addEventListener(type, onGesture, { capture: true, passive: true });
+  });
+  audio.addEventListener('error', function () {
+    window.clearInterval(fadeTimer);
+    setOn(false);
     btn.hidden = true;
   });
-  if (audio.readyState >= 3) { onReady(); }              // 脚本加载前文件就已经就绪
 
-  setVolume(0);                                          // 从静音淡入，不会突然吓一跳
+  if (!audio.error) {
+    btn.hidden = false;
+    setVolume(0.01);
+    setUi();
+    if (audio.paused) { play(); } else if (audio.readyState >= 3) { setOn(true); }
+  }
 })();

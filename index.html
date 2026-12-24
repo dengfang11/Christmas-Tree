@@ -20,7 +20,7 @@
 
 <!-- 背景音乐：last-christmas.flac。mp3 / m4a / wav / flac 都可以，换文件就改下面 audio 的 src。 -->
 <!-- 改这里：背景音乐文件（换文件就改 src） -->
-<audio id="bgm" src="last-christmas.flac" preload="auto"></audio>
+<audio id="bgm" src="last-christmas.flac" preload="auto" autoplay loop></audio>
 <button class="music" id="music-btn" type="button" aria-pressed="false" aria-label="背景音乐" title="背景音乐：关" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>
@@ -28,6 +28,7 @@
     <g class="mute"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g>
   </svg>
 </button>
+<script src="js/music.js"></script>       <!-- 提前监听首次交互，不等待 3D 场景加载 -->
 
 <main>
   <section class="hero" id="hero">
@@ -142,6 +143,5 @@
 <script src="js/ui.js"></script>          <!-- 贺卡、许愿、按钮、提示文字 -->
 <script src="js/pointer.js"></script>     <!-- 鼠标 / 手指：点树点灯、点礼物拆开 -->
 <script src="js/gestures.js"></script>    <!-- 摄像头手势、拖动、键盘 -->
-<script src="js/music.js"></script>       <!-- 背景音乐 -->
 </body>
 </html>
