@@ -1,0 +1,82 @@
+/* 独立的开场蒙层。透过淡出的夜空直接看到已经渲染好的贺卡。 */
+html.intro-active,html.intro-active body{overflow:hidden}
+#intro:not([open]){display:none}
+#intro{
+  position:fixed;inset:0;margin:0;padding:0;border:0;max-width:none;max-height:none;
+  width:100%;height:100%;z-index:10;overflow:hidden;background:transparent;
+}
+#intro::backdrop{background:transparent}
+#enter-card{
+  --letter:min(46vw,32vh,270px);
+  position:relative;display:block;width:100%;height:100%;padding:0;border:none;
+  cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;
+  color:var(--cream);font-family:var(--serif);
+  background:
+    radial-gradient(ellipse 28% 32% at 50% 37%,#ffce791c,transparent),
+    radial-gradient(ellipse 50% 62% at 50% 40%,#223b746e,transparent),
+    radial-gradient(ellipse 64% 50% at 95% 98%,#5f47984a,transparent),
+    radial-gradient(ellipse 62% 57% at 3% 14%,#13577842,transparent),
+    linear-gradient(#030716,#0b1742 82%,#152655);
+}
+#enter-card:focus-visible{outline:1px solid #ffe7ab66;outline-offset:-8px}
+#enter-card canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#enter-card::after{
+  content:"";pointer-events:none;position:absolute;top:37%;left:50%;width:var(--letter);aspect-ratio:1;
+  opacity:0;transform:translate(-50%,-50%);
+  background:radial-gradient(ellipse 48% 2%,#fffce0,transparent),
+    radial-gradient(ellipse 1% 30%,#fffce0,transparent),
+    radial-gradient(closest-side,#ffffee,#ffcf7870 30%,transparent);
+}
+#intro.opening #enter-card::after{animation:seal-light 1s .22s ease-out}
+@keyframes seal-light{
+  0%{transform:translate(-50%,-50%) scale(.1)}
+  36%{opacity:.95}
+  100%{transform:translate(-50%,-50%) scale(3);opacity:0}
+}
+.intro-letter{
+  position:absolute;left:50%;top:37%;width:var(--letter);aspect-ratio:1.6;
+  transform:translate(-50%,-50%) rotate(-7deg);border-radius:4px;
+  background:linear-gradient(165deg,#fff4d9,#d9b37b);perspective:900px;
+  box-shadow:0 12px 29px #00052580,0 0 54px #ffd88542,0 0 120px #ffba5926;
+  animation:letter-float 5s ease-in-out infinite;
+}
+.intro-letter::before,.intro-letter::after,.intro-flap,.intro-flap::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+}
+.intro-letter::before{background:linear-gradient(#976238,#f0ce98);clip-path:polygon(0 100%,50% 38%,100% 100%)}
+.intro-letter::after{background:linear-gradient(#ffe5b7,#fff5d9);clip-path:polygon(0 100%,50% 39%,100% 100%)}
+.intro-flap{z-index:1;transform-origin:top;filter:drop-shadow(0 3px 3px #70341045)}
+.intro-flap::before{
+  background:linear-gradient(172deg,#fff9eb,#f5d8a3);clip-path:polygon(0 0,100% 0,50% 62%);
+}
+.intro-seal{
+  position:absolute;left:40%;top:37%;width:20%;aspect-ratio:1;z-index:2;display:grid;place-items:center;
+  border-radius:48% 53% 46% 51%;color:#ffdaa0;background:radial-gradient(at 35% 25%,#d94d38,#9e1720 58%,#6b0f1c);
+  box-shadow:inset 1px 2px 2px #ff9373,inset -1px -2px 2px #540611,0 3px 5px #58120378;
+}
+.intro-seal svg{width:83%;border:1px solid #fca26199;border-radius:50%;box-shadow:inset 0 1px 3px #620816}
+.intro-copy{position:absolute;left:0;right:0;top:55%;animation:intro-rise 1.4s ease-out}
+.intro-script,.intro-title{display:block;line-height:1.4}
+.intro-script{color:#f5ce86;font:italic clamp(20px,min(6vw,4vh),38px)/1.4 var(--script)}
+.intro-title{font-size:clamp(25px,min(7.8vw,5.5vh),52px);letter-spacing:.2em;padding-left:.2em;text-shadow:0 0 32px #ffdf9360}
+.intro-action{
+  display:inline-flex;align-items:center;gap:1em;margin-top:min(6vh,56px);
+  font:clamp(12px,1.6vh,15px)/1.6 var(--sans);letter-spacing:.16em;color:#ffe5b3;
+  animation:intro-breathe 3s ease-in-out infinite;
+}
+.intro-action::before,.intro-action::after{content:"";width:min(9vw,56px);height:1px;background:linear-gradient(90deg,transparent,#edc984)}
+.intro-action::after{transform:rotate(180deg)}
+#intro.opening #enter-card{opacity:0;transition:opacity 1s .45s ease-in-out}
+#intro.opening .intro-copy{animation:none;opacity:0;transition:opacity .36s}
+#intro.opening .intro-seal{opacity:0;transform:scale(1.6);transition:.3s}
+#intro.opening .intro-flap{transform:rotateX(176deg);transition:transform .62s .12s ease-in-out}
+#intro.opening .intro-letter{opacity:0;transition:opacity .45s .49s}
+@keyframes letter-float{50%{transform:translate(-50%,-56%) rotate(-4deg)}}
+@keyframes intro-rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes intro-breathe{50%{opacity:.62}}
+@media(max-height:440px){
+  .intro-copy{top:53%}.intro-action{margin-top:2vh}.intro-title{font-size:6vh}.intro-script{font-size:5vh}
+}
+@media(prefers-reduced-motion:reduce){
+  #intro *,#intro #enter-card::after{animation:none!important;transition:none!important}
+}

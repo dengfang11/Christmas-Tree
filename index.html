@@ -7,6 +7,7 @@
 <title>圣诞快乐 · 星空下的信</title>
 <meta name="description" content="圣诞夜的雪和星光，都是为你落下来的">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/intro.css">
 </head>
 <body>
 
@@ -20,7 +21,7 @@
 
 <!-- 背景音乐：last-christmas.flac。mp3 / m4a / wav / flac 都可以，换文件就改下面 audio 的 src。 -->
 <!-- 改这里：背景音乐文件（换文件就改 src） -->
-<audio id="bgm" src="last-christmas.flac" preload="auto" autoplay loop></audio>
+<audio id="bgm" src="last-christmas.flac" preload="auto" loop></audio>
 <button class="music" id="music-btn" type="button" aria-pressed="false" aria-label="背景音乐" title="背景音乐：关" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>
@@ -28,7 +29,28 @@
     <g class="mute"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g>
   </svg>
 </button>
-<script src="js/music.js"></script>       <!-- 提前监听首次交互，不等待 3D 场景加载 -->
+<dialog id="intro" aria-label="圣诞来信">
+  <button type="button" id="enter-card" autofocus>
+    <canvas aria-hidden="true"></canvas>
+    <span class="intro-letter" aria-hidden="true">
+      <span class="intro-flap"></span>
+      <span class="intro-seal">
+        <svg viewBox="-24 -24 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path id="ice-arm" d="M0 -19V19 M-5 -14L0 -10L5 -14 M-5 14L0 10L5 14"/>
+          <use href="#ice-arm" transform="rotate(60)"/><use href="#ice-arm" transform="rotate(120)"/>
+          <path d="M0 -7L6 -3.5V3.5L0 7L-6 3.5V-3.5Z"/>
+        </svg>
+      </span>
+    </span>
+    <span class="intro-copy">
+      <span class="intro-script" lang="en">A Christmas Letter</span>
+      <span class="intro-title">一封圣诞来信</span>
+      <span class="intro-action">轻触屏幕，伴着音乐开启</span>
+    </span>
+  </button>
+</dialog>
+<script src="js/music.js"></script>
+<script src="js/intro.js"></script>
 
 <main>
   <section class="hero" id="hero">
@@ -83,7 +105,7 @@
                   <path d="M60 2l2.2 6.4L68.6 10l-6.4 1.8L60 18l-2.2-6.2L51.4 10l6.4-1.6z" fill="#F5C869"/>
                 </svg>
                 <!-- 改这里：收信人 -->
-                <p class="to">To：努力上进的你</p>
+                <p class="to"></p>
               </div>
             </div>
             <div class="face back" id="face-back" aria-hidden="true">
@@ -110,10 +132,10 @@
   <section class="outro" id="outro" aria-label="落款">
     <div class="wrap">
       <!-- 改这里：收尾的一句 -->
-      <p class="outro-line">愿你今年所有的愿望，都能实现</p>
+      <p class="outro-line">愿你今年所有的愿望，都能实现呢</p>
       <form class="wish-form" id="wish-form">
-        <label class="wish-label" for="wish-input">写一句愿望</label>
-        <input class="wish-input" id="wish-input" type="text" maxlength="24" placeholder="写一句愿望，挂到夜空上" autocomplete="off">
+        <label class="wish-label" for="wish-input">写一句愿望吧</label>
+        <input class="wish-input" id="wish-input" type="text" maxlength="24" placeholder="写一句愿望，将他挂到夜空上吧" autocomplete="off">
         <button class="btn" type="submit">挂上去</button>
       </form>
       <p class="wish-count" id="wish-count">夜空里已经有 0 颗愿望星</p>
@@ -124,7 +146,7 @@
   </section>
 </main>
 
-<footer class="foot"><span>圣诞快乐 · 2026</span></footer>
+<footer class="foot"><span>圣诞快乐哦 · 2026</span></footer>
 
 <!-- 一个功能一个文件，按这个顺序加载：后面的要用到前面的。改功能就找对应的文件 -->
 <script src="vendor/three.bundle.min.js"></script>
